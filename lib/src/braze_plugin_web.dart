@@ -15,10 +15,10 @@ class BrazeClient {
     required InitializationOptions options,
     bool automaticallyShowInAppMessages = false,
   }) {
-    BrazePluginJS.initialize(apiKey, options);
+    braze.initialize(apiKey, options);
 
     if (automaticallyShowInAppMessages) {
-      BrazePluginJS.automaticallyShowInAppMessages();
+      braze.automaticallyShowInAppMessages();
     }
   }
 
@@ -33,23 +33,23 @@ class BrazeClient {
     final options =
         InitializationOptions(baseUrl: baseUrl, enableLogging: enableLogging);
 
-    BrazePluginJS.initialize(apiKey, options);
+    braze.initialize(apiKey, options);
 
     if (automaticallyShowInAppMessages) {
-      BrazePluginJS.automaticallyShowInAppMessages();
+      braze.automaticallyShowInAppMessages();
     }
   }
 
-  /// Performs [BrazePluginJS.changeUser] and [BrazePluginJS.openSession] for
+  /// Performs changeUser and openSession for
   /// the provided [userId], starting a new session for the provided credential.
   /// [BrazeClient.initialize] or [BrazeClient.initializeWithOptions]
   /// must be called before calling this
   static void identify(String userId) {
-    BrazePluginJS.changeUser(userId, null);
-    BrazePluginJS.openSession();
+    braze.changeUser(userId, null);
+    braze.openSession();
   }
 
-  /// Sets [value] as a custom attribute for the given [ BrazePluginJS.getUser]
+  /// Sets [value] as a custom attribute for the given user
   ///
   /// [BrazeClient.initialize] or [BrazeClient.initializeWithOptions]
   /// must be called before calling this
@@ -58,13 +58,15 @@ class BrazeClient {
     dynamic value, {
     bool flush = false,
   }) {
-    final user = BrazePluginJS.getUser();
-    user.setCustomUserAttribute(key, value, false);
+    final user = braze.getUser();
+    // Convert Dart value to JSAny
+    final jsValue = value?.jsify();
+    user.setCustomUserAttribute(key, jsValue, false);
 
-    if (flush) BrazePluginJS.requestImmediateDataFlush();
+    if (flush) braze.requestImmediateDataFlush();
   }
 
-  /// Sets [attributes] for the given [BrazePluginJS.getUser]
+  /// Sets [attributes] for the given user
   ///
   /// [BrazeClient.initialize] or [BrazeClient.initializeWithOptions]
   /// must be called before calling this
@@ -72,12 +74,14 @@ class BrazeClient {
     Map<String, dynamic> attributes, {
     bool flush = false,
   }) {
-    var user = BrazePluginJS.getUser();
+    var user = braze.getUser();
     attributes.forEach((key, value) {
-      user.setCustomUserAttribute(key, value, false);
+      // Convert Dart value to JSAny
+      final jsValue = value?.jsify();
+      user.setCustomUserAttribute(key, jsValue, false);
     });
 
-    if (flush) BrazePluginJS.requestImmediateDataFlush();
+    if (flush) braze.requestImmediateDataFlush();
   }
 
   /// Logs a custom event [key] to braze with [properties]
@@ -91,12 +95,12 @@ class BrazeClient {
     bool flush = false,
   }) {
     final brazeProperties = properties == null || properties.isEmpty
-        ? properties
+        ? null
         : jsonParse(properties);
 
-    BrazePluginJS.logCustomEvent(key, brazeProperties);
+    braze.logCustomEvent(key, brazeProperties);
 
-    if (flush) BrazePluginJS.requestImmediateDataFlush();
+    if (flush) braze.requestImmediateDataFlush();
   }
 }
 
